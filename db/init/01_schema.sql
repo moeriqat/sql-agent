@@ -42,7 +42,7 @@ CREATE TABLE products(
 	product_id UUID PRIMARY KEY,
 	product_category_name TEXT,
 	product_name_lenght INTEGER,
-	product_description_lenght INTEGER
+	product_description_lenght INTEGER,
 	product_photos_qty INTEGER,
 	product_weight_g INTEGER,
 	product_length_cm INTEGER,
@@ -52,3 +52,16 @@ CREATE TABLE products(
 
 
 
+-- Orders Table
+
+-- "order_id","customer_id","order_status","order_purchase_timestamp","order_approved_at","order_delivered_carrier_date","order_delivered_customer_date","order_estimated_delivery_date"
+CREATE TABLE orders(
+	order_id UUID PRIMARY KEY,
+	customer_id UUID NOT NULL REFERENCES customers(customer_id),
+	order_status TEXT NOT NULL,
+	order_purchase_timestamp TIMESTAMPTZ NOT NULL,
+	order_approved_at TIMESTAMPTZ,
+	order_delivered_carrier_date TIMESTAMPTZ,
+	order_delivered_customer_date TIMESTAMPTZ,
+	order_estimated_delivery_date TIMESTAMPTZ 
+);
