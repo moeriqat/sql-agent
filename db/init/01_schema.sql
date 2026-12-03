@@ -65,3 +65,49 @@ CREATE TABLE orders(
 	order_delivered_customer_date TIMESTAMPTZ,
 	order_estimated_delivery_date TIMESTAMPTZ 
 );
+
+
+-- "review_id","order_id","review_score","review_comment_title","review_comment_message",
+-- "review_creation_date","review_answer_timestamp"
+
+-- Order revies table
+CREATE TABLE order_reviews(
+	review_id UUID NOT NULL,
+	order_id UUID NOT NULL REFERENCES orders(order_id),
+	review_score SMALLINT,
+	review_comment_title TEXT,
+	review_comment_message TEXT,
+	review_creation_date TIMESTAMPTZ,
+	review_answer_timestamp TIMESTAMPTZ,
+	PRIMARY KEY (review_id, order_id)
+);
+
+
+-- payment table
+
+-- "order_id","payment_sequential","payment_type","payment_installments","payment_value"
+
+CREATE TABLE order_payments(
+	order_id UUID NOT NULL REFERENCES orders(order_id),
+	payment_sequential INTEGER NOT NULL,
+	payment_type TEXT NOT NULL,
+	payment_installments INTEGER NOT NULL,
+	payment_value NUMERIC(10, 2) NOT NULL,
+	PRIMARY KEY (order_id, payment_sequential)
+);
+
+
+--"order_id","order_item_id","product_id","seller_id","shipping_limit_date","price","freight_value"
+
+-- Create order items table
+
+CREATE TABLE order_items(
+	order_id UUID NOT NULL REFERENCES orders(order_id),
+	order_item_id INTEGER NOT NULL,
+	product_id UUID NOT NULL REFERENCES products(product_id), 
+	seller_id UUID NOT NULL REFERENCES sellers(seller_id),
+	shipping_limit_date TIMESTAMPTZ,
+	price NUMERIC(10, 2),
+	freight_value NUMERIC(10, 2),
+	PRIMARY KEY (order_id, order_item_id)
+);
