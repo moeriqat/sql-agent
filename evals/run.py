@@ -5,10 +5,13 @@ from decimal import Decimal
 import psycopg
 
 from app.agent import answer
+import sys
+
+PATH = sys.argv[1] if len(sys.argv) > 1 else "evals/questions.jsonl"
 
 ORDERED = {11, 14, 16, 30}  # ranking questions: row order matters
 
-
+ORDERED = {11, 14, 16, 30, 104}
 def normalize(value):
     if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
         return round(float(value), 2)
@@ -21,7 +24,7 @@ def run_sql(sql):
 
 
 passed = total = 0
-with open("evals/questions.jsonl") as f:
+with open(PATH) as f:
     for line in f:
         if not line.strip():
             continue

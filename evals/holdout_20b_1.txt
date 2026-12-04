@@ -1,0 +1,21 @@
+101 easy   PASS
+102 easy   FAIL
+   
+   SELECT COUNT(DISTINCT c.customer_unique_id) AS unique_customers
+FROM customers c
+JOIN geolocations g ON g.geolocation_zip_code_prefix = c.customer_zip_code_prefix
+WHERE g.geolocation_state = 'SP';
+103 easy   PASS
+104 medium PASS
+105 medium PASS
+106 medium PASS
+107 medium PASS
+108 easy   PASS
+109 hard   PASS
+110 hard   FAIL
+   syntax error at or near ".."
+LINE 1: SELECT ... ...
+               ^
+   SELECT ... ...
+
+Score: 8/10

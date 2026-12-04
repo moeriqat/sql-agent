@@ -1,0 +1,25 @@
+101 easy   PASS
+102 easy   PASS
+103 easy   PASS
+104 medium PASS
+105 medium PASS
+106 medium PASS
+107 medium PASS
+108 easy   PASS
+109 hard   FAIL
+   
+   SELECT COUNT(*) AS unique_customers_count
+FROM (
+    SELECT co.customer_unique_id
+    FROM orders o
+    JOIN customers co ON o.customer_id = co.customer_id
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    JOIN category_translation ct ON p.product_category_name = ct.product_category_name
+    WHERE ct.product_category_name_english IS NOT NULL
+    GROUP BY co.customer_unique_id, ct.product_category_name_english
+    HAVING COUNT(DISTINCT ct.product_category_name_english) > 1
+) sub;
+110 hard   PASS
+
+Score: 9/10
