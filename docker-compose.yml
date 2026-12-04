@@ -9,5 +9,19 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d
       - ./data:/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "olist"]
+      interval: 5s
+      retries: 30
+  api:
+     build: .
+     env_file: .env
+     environment:
+       DATABASE_URL: postgresql://agent:agent_dev_only@db:5432/olist
+     ports: ["8000:8000"]
+     depends_on:
+       db:
+         condition: service_healthy
+
 volumes:
   pgdata:
