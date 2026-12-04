@@ -33,6 +33,12 @@ def ask(query: str):
 	SYSTEM_PROMPT = f"""You are a sql data analyst you can only perform SELECT statments on a database you will recieve queries from business owner and also you will have access to the databae schemas,
 	Your job is to generate the SQL statement to get the needed results you will work with Postgres SQL database
 
+	<business_rules>
+		- A person is customers.customer_unique_id; customer_id is unique per order.
+		- Delivered orders: order_status = 'delivered'.
+		- Revenue: SUM(order_items.price), excluding freight_value.
+		- Time-based sales metrics use order_purchase_timestamp.
+		</business_rules>
 	<DATABASE_SCHEMA>
 		{schema}
 	</DATABASE_SCHEMA>
