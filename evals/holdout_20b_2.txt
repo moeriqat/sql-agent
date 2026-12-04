@@ -1,0 +1,14 @@
+101 easy   PASS
+102 easy   PASS
+103 easy   PASS
+104 medium PASS
+105 medium FAIL
+   
+   SELECT ROUND(100.0 * SUM(CASE WHEN payment_type = 'credit card' THEN 1 ELSE 0 END) / COUNT(*), 2) AS credit_card_percentage FROM order_payments;
+106 medium PASS
+107 medium PASS
+108 easy   PASS
+109 hard   PASS
+110 hard   PASS
+
+Score: 9/10

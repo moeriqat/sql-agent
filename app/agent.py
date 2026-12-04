@@ -33,20 +33,41 @@ def ask(query: str):
 	SYSTEM_PROMPT = f"""You are a sql data analyst you can only perform SELECT statments on a database you will recieve queries from business owner and also you will have access to the databae schemas,
 	Your job is to generate the SQL statement to get the needed results you will work with Postgres SQL database
 
+	<business_rules>
+		- A person is customers.customer_unique_id; customer_id is unique per order.
+		- Delivered orders: order_status = 'delivered'.
+		- Revenue: SUM(order_items.price), excluding freight_value.		
+		- Time-based sales metrics use order_purchase_timestamp.
+		- Include all order statuses unless the question mentions delivery or a status.
+		-- To count or group customers, JOIN customers and use customer_unique_id. Never group by customer_id.
+	</business_rules>
 	<DATABASE_SCHEMA>
 		{schema}
 	</DATABASE_SCHEMA>
 """
+	for _ in range(2):
+		parsed = client.responses.parse(
+			model=os.environ['LLM_MODEL'],
+			instructions=SYSTEM_PROMPT,
+			temperature=0,
+			input=query,
+			text_format=SQLResponse
+		).output_parsed
+		if parsed:
+			return parsed.sql.strip()
+	raise ValueError("Model returned no parseable SQL after 2 tries")
 
-	response = client.responses.parse(
-		model="openai/gpt-oss-120b",
-		instructions=SYSTEM_PROMPT,
-		input=query,
-		text_format=SQLResponse
-	).output_parsed.sql.strip()
+def answer(question: str):
+	sql = ask(question)
+	try:
+		with psycopg.connect(os.environ['DATABASE_URL']) as conn:
+			conn.execute(sql)
+		return sql
+	except psycopg.Error as e:
+		return ask(f"The question: {question}\n\nThis sql faild: \n{sql} \nError: \n{e}\n Return a corrected query.")
 
-	return response
+
 if __name__ == "__main__":
-	query = input("whats your query")
-	response = ask(query)
-	print(f"AI: {response}")
+	question = input("whats your input: ")
+	sql = answer(question)
+	print(f"AI: {sql}")
