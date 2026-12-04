@@ -1,4 +1,17 @@
 import psycopg
+from openai import OpenAI
+from pydantic import BaseModel
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+client = OpenAI(base_url=os.environ['OPENROUTER_BASE_URL'], api_key=os.environ['OPENROUTER_API_KEY'])
+
+
+class SQLResponse(BaseModel):
+    sql: str
 
 def get_schema(dsn: str) -> str:
     sql = """
@@ -13,8 +26,27 @@ def get_schema(dsn: str) -> str:
         rows = conn.execute(sql).fetchall()
     return "\n".join(f"{table}({cols})" for table, cols in rows)
 
+
+def ask(query: str):
+	schema = get_schema(os.environ['DATABASE_URL'])
+
+	SYSTEM_PROMPT = f"""You are a sql data analyst you can only perform SELECT statments on a database you will recieve queries from business owner and also you will have access to the databae schemas,
+	Your job is to generate the SQL statement to get the needed results you will work with Postgres SQL database
+
+	<DATABASE_SCHEMA>
+		{schema}
+	</DATABASE_SCHEMA>
+"""
+
+	response = client.responses.parse(
+		model="openai/gpt-oss-120b",
+		instructions=SYSTEM_PROMPT,
+		input=query,
+		text_format=SQLResponse
+	).output_parsed.sql.strip()
+
+	return response
 if __name__ == "__main__":
-	import os
-	from dotenv import load_dotenv
-	load_dotenv()
-	print(get_schema(os.environ['DATABASE_URL']))
+	query = input("whats your query")
+	response = ask(query)
+	print(f"AI: {response}")
