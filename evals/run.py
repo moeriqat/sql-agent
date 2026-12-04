@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import psycopg
 
-from app.agent import ask
+from app.agent import answer
 
 ORDERED = {11, 14, 16, 30}  # ranking questions: row order matters
 
@@ -30,7 +30,7 @@ with open("evals/questions.jsonl") as f:
         expected = run_sql(q["sql"])
         sql, error = None, None
         try:
-            sql = ask(q["question"])
+            sql = answer(q["question"])
             actual = run_sql(sql)
             if q["id"] not in ORDERED:
                 expected, actual = sorted(expected, key=repr), sorted(actual, key=repr)

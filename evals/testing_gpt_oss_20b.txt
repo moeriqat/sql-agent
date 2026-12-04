@@ -1,0 +1,61 @@
+ 1 easy   PASS
+ 2 easy   PASS
+ 3 easy   PASS
+ 4 easy   PASS
+ 5 easy   PASS
+ 6 easy   PASS
+ 7 easy   PASS
+ 8 easy   PASS
+ 9 easy   PASS
+10 easy   PASS
+11 medium PASS
+12 medium FAIL
+   'NoneType' object has no attribute 'sql'
+   None
+13 medium PASS
+14 medium PASS
+15 medium PASS
+16 medium PASS
+17 medium PASS
+18 medium PASS
+19 medium PASS
+20 medium PASS
+21 medium PASS
+22 medium PASS
+23 hard   PASS
+24 hard   PASS
+25 hard   PASS
+26 hard   FAIL
+   
+   WITH ordered AS (
+  SELECT
+    customer_id,
+    order_purchase_timestamp,
+    ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_purchase_timestamp) AS rn
+  FROM orders
+),
+first_second AS (
+  SELECT
+    o1.customer_id,
+    o1.order_purchase_timestamp AS first_ts,
+    o2.order_purchase_timestamp AS second_ts
+  FROM ordered o1
+  JOIN ordered o2
+    ON o1.customer_id = o2.customer_id
+   AND o1.rn = 1
+   AND o2.rn = 2
+)
+SELECT ROUND(AVG(EXTRACT(EPOCH FROM (second_ts - first_ts)) / 86400), 2) AS avg_days_between_first_and_second
+FROM first_second;
+27 hard   FAIL
+   
+   SELECT CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN true ELSE false END AS is_late, ROUND(AVG(r.review_score)::numeric, 2) AS average
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY is_late;
+28 hard   PASS
+29 hard   PASS
+30 hard   PASS
+
+Score: 27/30

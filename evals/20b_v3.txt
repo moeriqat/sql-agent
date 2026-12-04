@@ -1,0 +1,77 @@
+ 1 easy   PASS
+ 2 easy   PASS
+ 3 easy   PASS
+ 4 easy   PASS
+ 5 easy   PASS
+ 6 easy   PASS
+ 7 easy   PASS
+ 8 easy   PASS
+ 9 easy   PASS
+10 easy   PASS
+11 medium PASS
+12 medium PASS
+13 medium PASS
+14 medium PASS
+15 medium PASS
+16 medium PASS
+17 medium PASS
+18 medium PASS
+19 medium PASS
+20 medium PASS
+21 medium PASS
+22 medium PASS
+23 hard   PASS
+24 hard   PASS
+25 hard   FAIL
+   
+   WITH customer_orders AS (
+    SELECT c.customer_unique_id,
+           COUNT(o.order_id) AS order_cnt
+    FROM customers c
+    JOIN orders o ON c.customer_id = o.customer_id
+    GROUP BY c.customer_unique_id
+),
+    total_customers AS (
+        SELECT COUNT(*) AS total_cnt FROM customers
+    ),
+    repeat_customers AS (
+        SELECT COUNT(*) AS repeat_cnt
+        FROM customer_orders
+        WHERE order_cnt > 1
+    )
+SELECT ROUND(100.0 * rc.repeat_cnt / tc.total_cnt, 2) AS repeat_buyers_percentage
+FROM repeat_customers rc
+CROSS JOIN total_customers tc;
+26 hard   PASS
+27 hard   FAIL
+   
+   SELECT
+    CASE
+        WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN true
+        ELSE false
+    END AS is_late,
+    ROUND(AVG(r.review_score)::numeric, 2) AS avg_score
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+  AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY is_late
+ORDER BY is_late;
+28 hard   PASS
+29 hard   PASS
+30 hard   FAIL
+   
+   SELECT ct.product_category_name_english AS category,
+       ROUND(AVG(rev.review_score)::numeric, 2) AS avg_score
+FROM order_reviews rev
+JOIN orders o ON rev.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN category_translation ct ON p.product_category_name = ct.product_category_name
+GROUP BY ct.product_category_name_english
+HAVING COUNT(DISTINCT o.order_id) >= 100
+ORDER BY avg_score ASC
+LIMIT 5;
+
+Score: 27/30
